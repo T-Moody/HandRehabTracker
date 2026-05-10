@@ -1,0 +1,27 @@
+@page "/"
+@using HandRehabTracker.Client.Features.Dashboard.DailyProtocol
+@using HandRehabTracker.Client.Features.Dashboard.FormGuidance
+@using HandRehabTracker.Client.Features.Dashboard.Hero
+@using HandRehabTracker.Client.Features.Dashboard.LiveScan
+@using HandRehabTracker.Client.Features.Dashboard.RecoverySignal
+
+<PageTitle>Dashboard</PageTitle>
+
+<MudContainer Class="hrt-page hrt-home">
+    <DashboardHero />
+
+    <MudGrid Class="hrt-grid" Spacing="3">
+        <MudItem xs="12" md="7">
+            <LiveScanCard />
+        </MudItem>
+        <MudItem xs="12" md="5">
+            <DailyProtocolCard />
+        </MudItem>
+        <MudItem xs="12" md="6">
+            <FormGuidanceCard />
+        </MudItem>
+        <MudItem xs="12" md="6">
+            <RecoverySignalCard />
+        </MudItem>
+    </MudGrid>
+</MudContainer>

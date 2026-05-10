@@ -1,0 +1,12 @@
+@page "/session"
+@using HandRehabTracker.Client.Features.Session.CameraStatus
+@using HandRehabTracker.Client.Features.Session.Intro
+@using HandRehabTracker.Client.Features.Session.Metrics
+
+<PageTitle>Session</PageTitle>
+
+<MudContainer Class="hrt-page">
+    <SessionIntro />
+    <CameraStatusCard />
+    <SessionMetricsGrid />
+</MudContainer>

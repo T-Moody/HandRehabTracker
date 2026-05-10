@@ -1,0 +1,46 @@
+@inherits LayoutComponentBase
+
+<MudThemeProvider Theme="@Theme" IsDarkMode="@IsDarkMode" />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+<div class="hrt-ambient" aria-hidden="true">
+    <div class="hrt-ambient__orb hrt-ambient__orb--a"></div>
+    <div class="hrt-ambient__orb hrt-ambient__orb--b"></div>
+    <div class="hrt-ambient__grid"></div>
+</div>
+
+<MudLayout Class="hrt-layout">
+    <MudAppBar Elevation="0" Color="Color.Transparent" Class="hrt-appbar">
+        <MudIconButton Icon="@Icons.Material.Filled.Menu" Size="Size.Large" Class="hrt-icon-button" Color="Color.Inherit" Edge="Edge.Start" OnClick="@ToggleDrawer" />
+        <div class="hrt-brand">
+            <div class="hrt-brand__pulse"></div>
+            <div>
+                <MudText Typo="Typo.h6" Class="hrt-brand__title">Hand Rehab Tracker</MudText>
+                <MudText Typo="Typo.caption" Class="hrt-brand__subtitle">Neon clinical recovery console</MudText>
+            </div>
+        </div>
+        <MudSpacer />
+        <MudChip T="string" Color="Color.Secondary" Variant="Variant.Filled" Class="hrt-chip" Size="Size.Small">Offline Ready</MudChip>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large" Class="hrt-cta" Href="/session">Start Session</MudButton>
+        <MudIconButton Icon="@ThemeToggleIcon" Size="Size.Large" Class="hrt-icon-button" Color="Color.Inherit" OnClick="@ToggleTheme" />
+    </MudAppBar>
+
+    <MudDrawer @bind-Open="_drawerOpen" Variant="DrawerVariant.Responsive" Breakpoint="Breakpoint.Md" Elevation="0" Class="hrt-drawer">
+        <div class="hrt-drawer__header">
+            <MudText Typo="Typo.overline" Class="hrt-drawer__eyebrow">Navigation</MudText>
+            <MudText Typo="Typo.subtitle1" Class="hrt-drawer__title">Rehab Flow</MudText>
+        </div>
+        <NavMenu />
+        <div class="hrt-drawer__footer">
+            <MudText Typo="Typo.caption" Class="hrt-drawer__footer-text">Device: Ready for camera access</MudText>
+        </div>
+    </MudDrawer>
+
+    <MudMainContent Class="hrt-main">
+        <div class="hrt-content">
+            @Body
+        </div>
+    </MudMainContent>
+</MudLayout>

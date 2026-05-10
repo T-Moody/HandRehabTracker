@@ -1,0 +1,27 @@
+@page "/progress"
+@using HandRehabTracker.Client.Features.Progress.Consistency
+@using HandRehabTracker.Client.Features.Progress.Header
+@using HandRehabTracker.Client.Features.Progress.RecoveryNotes
+@using HandRehabTracker.Client.Features.Progress.Stability
+@using HandRehabTracker.Client.Features.Progress.WeeklyTrend
+
+<PageTitle>Progress</PageTitle>
+
+<MudContainer Class="hrt-page">
+    <ProgressHeader />
+
+    <MudGrid Class="hrt-grid" Spacing="3">
+        <MudItem xs="12" md="8">
+            <WeeklyTrendCard />
+        </MudItem>
+        <MudItem xs="12" md="4">
+            <ConsistencyCard />
+        </MudItem>
+        <MudItem xs="12" md="6">
+            <StabilityCard />
+        </MudItem>
+        <MudItem xs="12" md="6">
+            <RecoveryNotesCard />
+        </MudItem>
+    </MudGrid>
+</MudContainer>
