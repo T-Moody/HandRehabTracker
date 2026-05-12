@@ -61,7 +61,7 @@ Keep this list in sync when adding/removing skills, agents, or commands.
 
 - **Vertical Slice:** Organize by user action (`Features/{Feature}/`), never by technical layer (`Models/`, `Handlers/`).
 - **No Pages Folder:** Routes and UI live under `Features/{Feature}/`; avoid top-level `Pages/`.
-- **Componentized UI:** Break pages into small, feature-scoped components; keep them in the same `Features/{Feature}/` folder (no `Components/` subfolder).
+- **Componentized UI:** Break pages into small, feature-scoped components; subfeature folders are allowed under `Features/{Feature}/{SubFeature}/` (no `Components/` subfolder).
 - **Data Access:** UI injects `I*DataService`.
 - **WASM MVP:** Use `localStorage` wrapper for persistence, JS handles heavy MediaPipe processing, C# handles metrics/business logic.
 

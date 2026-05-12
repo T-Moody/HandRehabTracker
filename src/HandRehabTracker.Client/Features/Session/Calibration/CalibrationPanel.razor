@@ -1,0 +1,51 @@
+<MudPaper Class="hrt-card" Elevation="0">
+    <div class="hrt-card__header">
+        <MudText Typo="Typo.subtitle1">Calibration</MudText>
+        @if (HasSessionBaseline)
+        {
+            <MudChip T="string" Color="Color.Secondary" Variant="Variant.Filled" Size="Size.Small">Baseline Ready</MudChip>
+        }
+        else
+        {
+            <MudChip T="string" Color="Color.Warning" Variant="Variant.Outlined" Size="Size.Small">Baseline Needed</MudChip>
+        }
+    </div>
+
+    <MudText Typo="Typo.body2" Class="hrt-muted">
+        Select the good hand and capture max flexion. Targets will be set to @TargetPercentText of that baseline.
+    </MudText>
+
+    <MudSelect T="HandSide" Label="Good Hand" Value="@GoodHand" ValueChanged="@OnGoodHandChanged"
+               Disabled="@IsCalibrating">
+        <MudSelectItem Value="HandSide.Left">Left</MudSelectItem>
+        <MudSelectItem Value="HandSide.Right">Right</MudSelectItem>
+    </MudSelect>
+
+    <MudSelect T="double" Label="Target Percent" Value="@TargetPercent" ValueChanged="@OnTargetPercentChanged"
+               Disabled="@IsCalibrating">
+        @foreach (double option in TargetPercentOptions)
+        {
+            <MudSelectItem Value="@option">@FormatTargetPercent(option)</MudSelectItem>
+        }
+    </MudSelect>
+
+    <MudProgressLinear Color="Color.Primary" Value="@CalibrationProgressPercent" Rounded="true" Class="hrt-progress" />
+
+    @if (IsCalibrating)
+    {
+        <MudText Typo="Typo.caption" Class="hrt-muted">@CalibrationCountdownText</MudText>
+    }
+
+    <MudText Typo="Typo.caption" Class="hrt-muted">@LastCalibrationText</MudText>
+
+    <div class="hrt-session__actions">
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large" Disabled="@IsCalibrating"
+                   OnClick="@StartCalibration">
+            @CalibrationActionText
+        </MudButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Large"
+                   Disabled="@(!HasSessionBaseline || IsTracking)" OnClick="@StartTracking">
+            Start Tracking
+        </MudButton>
+    </div>
+</MudPaper>

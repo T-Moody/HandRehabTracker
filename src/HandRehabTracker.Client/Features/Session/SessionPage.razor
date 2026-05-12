@@ -1,12 +1,30 @@
 @page "/session"
-@using HandRehabTracker.Client.Features.Session.CameraStatus
+@using HandRehabTracker.Client.Features.Session.Calibration
 @using HandRehabTracker.Client.Features.Session.Intro
 @using HandRehabTracker.Client.Features.Session.Metrics
+@using HandRehabTracker.Client.Features.Session.Tracking
 
 <PageTitle>Session</PageTitle>
 
 <MudContainer Class="hrt-page">
-    <SessionIntro />
-    <CameraStatusCard />
-    <SessionMetricsGrid />
+    <SessionIntro GoodHand="@GoodHand" TargetPercent="@TargetPercent" />
+
+    <CalibrationPanel GoodHand="@GoodHand" GoodHandChanged="@OnGoodHandChanged" IsCalibrating="@IsCalibrating"
+                      IsTracking="@IsTracking" CalibrationProgress="@CalibrationProgress" LastCalibration="@LastCalibration"
+                      HasSessionBaseline="@HasSessionBaseline" TargetPercent="@TargetPercent"
+                      TargetPercentOptions="@TargetPercentOptions" TargetPercentChanged="@OnTargetPercentChanged"
+                      CalibrationSecondsRemaining="@CalibrationSecondsRemaining" StartCalibration="@StartCalibrationAsync"
+                      StartTracking="@StartTrackingAsync" />
+
+    <TrackingViewport VideoElementId="@VideoElementId" CanvasElementId="@CanvasElementId" IsCalibrating="@IsCalibrating"
+                      IsTracking="@IsTracking" HasSessionBaseline="@HasSessionBaseline" StatusText="@TrackingStatusText"
+                      StartTracking="@StartTrackingAsync" StopTracking="@StopTrackingAsync" />
+
+    <SessionMetricsGrid McpCurrent="@McpCurrentText" McpTarget="@McpTargetText" PipCurrent="@PipCurrentText"
+                        PipTarget="@PipTargetText" DipCurrent="@DipCurrentText" DipTarget="@DipTargetText" />
+
+    @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+    {
+        <MudAlert Severity = "Severity.Error" Variant = "Variant.Filled">@ErrorMessage</MudAlert>
+    }
 </MudContainer>

@@ -273,6 +273,33 @@ code {
     width: 62%;
 }
 
+.hrt-tracking {
+    gap: 1.25rem;
+}
+
+.hrt-tracking__stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--hrt-line-strong);
+    background: rgba(6, 10, 12, 0.6);
+}
+
+.hrt-tracking__video,
+.hrt-tracking__canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.hrt-tracking__canvas {
+    pointer-events: none;
+}
+
 @media (max-width: 600px) {
     .hrt-card {
         padding: 1.25rem;

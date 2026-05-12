@@ -30,9 +30,10 @@ This is NOT intended to replace medical treatment. The goal is to improve rehab 
 **Goal:** Verify that webcam hand tracking works reliably.
 **Features:**
 
-- Webcam access, MediaPipe hand tracking, Draw hand skeleton overlay
-- Detect index finger landmarks, Calculate and display live bend angle
-  **Success Criteria:** Finger bend angle updates accurately in real time.
+- [x] Webcam access, MediaPipe hand tracking, draw hand skeleton overlay
+- [x] Detect index finger landmarks, calculate and display live bend angle
+- [x] Calibrate the good hand each session to capture max MCP/PIP/DIP flexion and set bad-hand targets as a percentage of that baseline
+      **Success Criteria:** Finger bend angle updates accurately in real time.
 
 ## PHASE 2 — Rehab Metrics
 

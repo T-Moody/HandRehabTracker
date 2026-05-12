@@ -1,0 +1,26 @@
+<MudPaper Class="hrt-card hrt-card--glass hrt-tracking" Elevation="0">
+    <div class="hrt-card__header">
+        <MudText Typo="Typo.subtitle1">Tracking View</MudText>
+        <MudChip T="string" Color="Color.Primary" Variant="Variant.Outlined" Size="Size.Small">@StatusText</MudChip>
+    </div>
+
+    <div class="hrt-tracking__stage">
+        <video id="@VideoElementId" class="hrt-tracking__video" autoplay playsinline></video>
+        <canvas id="@CanvasElementId" class="hrt-tracking__canvas"></canvas>
+    </div>
+
+    <MudText Typo="Typo.body2" Class="hrt-muted">
+        Keep the tracked hand within frame. The overlay shows live skeleton data.
+    </MudText>
+
+    <div class="hrt-session__actions">
+        <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Large" Disabled="@IsCalibrating"
+                   OnClick="@StartTracking">
+            Start Tracking
+        </MudButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Large" Disabled="@(!IsTracking)"
+                   OnClick="@StopTracking">
+            Stop Tracking
+        </MudButton>
+    </div>
+</MudPaper>
