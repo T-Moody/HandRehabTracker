@@ -40,9 +40,12 @@ This is NOT intended to replace medical treatment. The goal is to improve rehab 
 **Goal:** Turn movement into measurable rehab data.
 **Features:**
 
-- Rep counting, Hold timer, Max bend angle tracking, Session timer
-- Save session data locally
-  **Success Criteria:** Sessions persist and basic rehab metrics are tracked.
+- [x] Rep counting
+- [x] Hold timer
+- [x] Max bend angle tracking
+- [x] Session timer
+- [x] Save session data locally
+      **Success Criteria:** Sessions persist and basic rehab metrics are tracked.
 
 ## PHASE 3 — Guided Exercise Mode
 

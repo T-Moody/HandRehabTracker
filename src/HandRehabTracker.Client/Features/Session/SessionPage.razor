@@ -16,6 +16,11 @@
                       CalibrationSecondsRemaining="@CalibrationSecondsRemaining" StartCalibration="@StartCalibrationAsync"
                       StartTracking="@StartTrackingAsync" />
 
+    @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Filled">@ErrorMessage</MudAlert>
+    }
+
     <TrackingViewport VideoElementId="@VideoElementId" CanvasElementId="@CanvasElementId" IsCalibrating="@IsCalibrating"
                       IsTracking="@IsTracking" HasSessionBaseline="@HasSessionBaseline" StatusText="@TrackingStatusText"
                       StartTracking="@StartTrackingAsync" StopTracking="@StopTrackingAsync" />
@@ -23,8 +28,17 @@
     <SessionMetricsGrid McpCurrent="@McpCurrentText" McpTarget="@McpTargetText" PipCurrent="@PipCurrentText"
                         PipTarget="@PipTargetText" DipCurrent="@DipCurrentText" DipTarget="@DipTargetText" />
 
-    @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+    <RehabMetricsGrid RepCount="@RepCountText" RepNote="@RepNoteText" HoldTimer="@HoldTimerText"
+                      HoldNote="@HoldNoteText" MaxBend="@MaxBendValueText" MaxBendNote="@MaxBendNoteText"
+                      SessionTimer="@SessionTimerText" SessionNote="@SessionNoteText" />
+
+    @if (!string.IsNullOrWhiteSpace(LatestSessionHeadline))
     {
-        <MudAlert Severity = "Severity.Error" Variant = "Variant.Filled">@ErrorMessage</MudAlert>
+        <MudPaper Class="hrt-card" Elevation="0">
+            <MudText Typo="Typo.overline">Latest session</MudText>
+            <MudText Typo="Typo.body2">@LatestSessionHeadline</MudText>
+            <MudText Typo="Typo.caption" Class="hrt-muted">@LatestSessionDetail</MudText>
+        </MudPaper>
     }
+
 </MudContainer>

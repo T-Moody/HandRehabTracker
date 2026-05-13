@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using HandRehabTracker.Client;
 using HandRehabTracker.Client.Features.Session.Calibration;
+using HandRehabTracker.Client.Features.Session.Metrics;
 using HandRehabTracker.Client.Features.Session.Tracking;
 using MudBlazor.Services;
 
@@ -12,6 +13,7 @@ builder.RootComponents.Add<HeadOutlet>("head::after");
 builder.Services.AddMudServices();
 builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) });
 builder.Services.AddScoped<ISessionCalibrationDataService, SessionCalibrationDataService>();
+builder.Services.AddScoped<ISessionMetricsDataService, SessionMetricsDataService>();
 builder.Services.AddScoped<HandTrackingInteropService>();
 
 await builder.Build().RunAsync();
