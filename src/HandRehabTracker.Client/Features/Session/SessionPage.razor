@@ -18,10 +18,10 @@
                       StartTracking="@StartTrackingAsync" />
 
     <GuidedExercisePanel Settings="@_guidedSettings" SettingsChanged="@OnGuidedSettingsChanged"
-                         HoldSecondsOptions="@GuidedHoldSecondsOptions" RepGoalOptions="@GuidedRepGoalOptions"
-                         IsTracking="@IsTracking" IsGuidedTracking="@IsGuidedTracking" IsCalibrating="@IsCalibrating"
-                         HasSessionBaseline="@HasSessionBaseline" TargetHeadline="@GuidedTargetHeadline"
-                         TargetDetail="@GuidedTargetDetail" StartGuided="@StartGuidedAsync" StopGuided="@StopGuidedAsync" />
+                         HoldSecondsOptions="@GuidedHoldSecondsOptions" RepGoalOptions="@GuidedRepGoalOptions" IsTracking="@IsTracking"
+                         IsGuidedTracking="@IsGuidedTracking" IsCalibrating="@IsCalibrating" HasSessionBaseline="@HasSessionBaseline"
+                         TargetHeadline="@GuidedTargetHeadline" TargetDetail="@GuidedTargetDetail" StartGuided="@StartGuidedAsync"
+                         StopGuided="@StopGuidedAsync" />
 
     @if (!string.IsNullOrWhiteSpace(ErrorMessage))
     {
@@ -31,13 +31,13 @@
     <TrackingViewport VideoElementId="@VideoElementId" CanvasElementId="@CanvasElementId" IsCalibrating="@IsCalibrating"
                       IsTracking="@IsTracking" HasSessionBaseline="@HasSessionBaseline" StatusText="@TrackingStatusText"
                       StartTracking="@StartTrackingAsync" StopTracking="@StopTrackingAsync">
-        @if (IsGuidedTracking)
-        {
-            <Overlay>
-                <GuidedOverlay Settings="@_guidedSettings" Snapshot="@_guidedSnapshot"
-                               TargetLine="@GuidedOverlayTargetText" TargetDetail="@GuidedOverlayTargetDetail" />
-            </Overlay>
-        }
+        <Overlay>
+            @if (IsGuidedTracking)
+            {
+                <GuidedOverlay Settings="@_guidedSettings" Snapshot="@_guidedSnapshot" TargetLine="@GuidedOverlayTargetText"
+                               TargetDetail="@GuidedOverlayTargetDetail" />
+            }
+        </Overlay>
     </TrackingViewport>
 
     @if (IsGuidedTracking && _hasGuidedSnapshot)

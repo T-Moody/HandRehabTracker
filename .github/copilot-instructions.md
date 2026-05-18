@@ -116,6 +116,13 @@ Keep this list in sync when adding/removing skills, agents, or commands.
 - Use DOM snapshots (`playwright-cli snapshot`) and strictly scoped validations over visual models.
 - If UI requires testing, script interactions explicitly instead of manual testing.
 
+## Unit Testing (Required)
+
+- Default: add or update unit tests for code changes when feasible; if not feasible, state why in the response.
+- Prefer test-driven development when feasible: write a failing test first, then implement, then refactor. If TDD is not feasible, state why and proceed with a testing plan.
+- Use xUnit for unit tests; avoid `FluentAssertions` (paid license constraints). bUnit is allowed for UI component tests when needed.
+- Include a brief unit testing plan in implementation steps and in the final response when tests are not run.
+
 ## Verification & Validation
 
 - Always include a validation contract within implementation plans for any code changes. This should specify how you will verify the change works as intended, including any edge cases. For example:

@@ -1,0 +1,25 @@
+<MudPaper Class="hrt-card" Elevation="0">
+    <MudText Typo="Typo.subtitle1">Personal Bests</MudText>
+    <MudText Typo="Typo.body2" Class="hrt-muted">Your strongest guided session marks.</MudText>
+    @if (!HasPersonalBest)
+    {
+        <MudText Typo="Typo.body2" Class="hrt-muted">Complete guided sessions to set personal bests.</MudText>
+    }
+    else
+    {
+        <div class="hrt-card__metrics">
+            <div class="hrt-metric">
+                <MudText Typo="Typo.caption" Class="hrt-muted">Best recovery</MudText>
+                <MudText Typo="Typo.h5">@BestRecoveryText</MudText>
+            </div>
+            <div class="hrt-metric">
+                <MudText Typo="Typo.caption" Class="hrt-muted">Best max hold</MudText>
+                <MudText Typo="Typo.h5">@BestMaxHoldText</MudText>
+            </div>
+            <div class="hrt-metric">
+                <MudText Typo="Typo.caption" Class="hrt-muted">Best rep count</MudText>
+                <MudText Typo="Typo.h5">@BestRepCountText</MudText>
+            </div>
+        </div>
+    }
+</MudPaper>

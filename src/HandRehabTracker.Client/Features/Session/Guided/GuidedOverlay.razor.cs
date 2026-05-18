@@ -46,14 +46,14 @@ public partial class GuidedOverlay
 
         if (duration.TotalSeconds < 60)
         {
-            double seconds = Math.Round(duration.TotalSeconds, 1, MidpointRounding.AwayFromZero);
-            string secondsText = seconds.ToString("0.0", CultureInfo.InvariantCulture);
+            double secondsValue = Math.Round(duration.TotalSeconds, 1, MidpointRounding.AwayFromZero);
+            string secondsText = secondsValue.ToString("0.0", CultureInfo.InvariantCulture);
             return $"{secondsText}s";
         }
 
         int totalSeconds = (int)Math.Round(duration.TotalSeconds, MidpointRounding.AwayFromZero);
         int minutes = totalSeconds / 60;
-        int seconds = totalSeconds % 60;
-        return string.Format(CultureInfo.InvariantCulture, "{0}:{1:D2}", minutes, seconds);
+        int remainingSeconds = totalSeconds % 60;
+        return string.Format(CultureInfo.InvariantCulture, "{0}:{1:D2}", minutes, remainingSeconds);
     }
 }

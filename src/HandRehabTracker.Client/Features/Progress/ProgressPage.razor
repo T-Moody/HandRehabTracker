@@ -1,7 +1,7 @@
 @page "/progress"
 @using HandRehabTracker.Client.Features.Progress.Consistency
 @using HandRehabTracker.Client.Features.Progress.Header
-@using HandRehabTracker.Client.Features.Progress.RecoveryNotes
+@using HandRehabTracker.Client.Features.Progress.PersonalBest
 @using HandRehabTracker.Client.Features.Progress.Stability
 @using HandRehabTracker.Client.Features.Progress.WeeklyTrend
 
@@ -12,16 +12,23 @@
 
     <MudGrid Class="hrt-grid" Spacing="3">
         <MudItem xs="12" md="8">
-            <WeeklyTrendCard />
+            <WeeklyTrendCard Trend="@_snapshot.Trend" />
         </MudItem>
         <MudItem xs="12" md="4">
-            <ConsistencyCard />
+            <ConsistencyCard CurrentStreakDays="@_snapshot.CurrentStreakDays"
+                             SessionsThisWeek="@_snapshot.SessionsThisWeek" />
         </MudItem>
         <MudItem xs="12" md="6">
-            <StabilityCard />
+            <StabilityCard LatestRecoveryPercent="@_snapshot.LatestRecoveryPercent"
+                           HasRecovery="@_snapshot.HasRecovery"
+                           WeeklyChangePercent="@_snapshot.WeeklyChangePercent"
+                           HasWeeklyComparison="@_snapshot.HasWeeklyComparison" />
         </MudItem>
         <MudItem xs="12" md="6">
-            <RecoveryNotesCard />
+            <PersonalBestCard BestRecoveryPercent="@_snapshot.BestRecoveryPercent"
+                              BestMaxHold="@_snapshot.BestMaxHold"
+                              BestRepCount="@_snapshot.BestRepCount"
+                              HasPersonalBest="@_snapshot.HasPersonalBest" />
         </MudItem>
     </MudGrid>
 </MudContainer>

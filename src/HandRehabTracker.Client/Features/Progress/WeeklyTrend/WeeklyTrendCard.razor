@@ -1,9 +1,31 @@
+@using HandRehabTracker.Client.Features.Progress
+
 <MudPaper Class="hrt-card hrt-card--glass" Elevation="0">
-    <MudText Typo="Typo.subtitle1">Weekly Range Trend</MudText>
-    <MudText Typo="Typo.body2" Class="hrt-muted">Placeholder chart for ROM over the last 7 days.</MudText>
-    <div class="hrt-chart">
-        <div class="hrt-chart__line"></div>
-        <div class="hrt-chart__line"></div>
-        <div class="hrt-chart__line"></div>
-    </div>
+    <MudText Typo="Typo.subtitle1">Weekly Recovery Trend</MudText>
+    <MudText Typo="Typo.body2" Class="hrt-muted">Daily max recovery vs baseline.</MudText>
+    @if (!HasData)
+    {
+        <MudText Typo="Typo.body2" Class="hrt-muted hrt-trend__empty">
+            No guided sessions yet. Finish a guided session to see your trend.
+        </MudText>
+    }
+    else
+    {
+        <div class="hrt-trend">
+            <div class="hrt-trend__bars">
+                @foreach (ProgressTrendPoint point in Trend)
+                {
+                    <div class="hrt-trend__bar">
+                        <div class="hrt-trend__bar-fill" style="@GetBarStyle(point)"></div>
+                    </div>
+                }
+            </div>
+            <div class="hrt-trend__labels">
+                @foreach (ProgressTrendPoint point in Trend)
+                {
+                    <div class="hrt-trend__label">@GetDayLabel(point)</div>
+                }
+            </div>
+        </div>
+    }
 </MudPaper>

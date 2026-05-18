@@ -49,6 +49,9 @@ public partial class SessionPage : IAsyncDisposable
     [Inject]
     public IGuidedSessionSummaryDataService GuidedSummaryDataService { get; set; } = null!;
 
+    [Inject]
+    public IGuidedSessionHistoryDataService GuidedHistoryDataService { get; set; } = null!;
+
     public HandSide GoodHand { get; private set; } = HandSide.Right;
 
     public double TargetPercent { get; private set; } = ValidationConstants.DefaultTargetPercent;
@@ -326,8 +329,9 @@ public partial class SessionPage : IAsyncDisposable
         _trackingMode = SessionTrackingMode.Guided;
         _currentAngles = _zeroAngles;
         _currentHandAngles = _zeroHandAngles;
+        SessionId sessionId = SessionId.New();
         DateTimeOffset startedAtUtc = DateTimeOffset.UtcNow;
-        _guidedTracker = new GuidedExerciseTracker(_guidedSettings, _targetHandAngles, startedAtUtc);
+        _guidedTracker = new GuidedExerciseTracker(sessionId, _guidedSettings, _targetHandAngles, startedAtUtc);
         _guidedSnapshot = GuidedExerciseSnapshot.Empty;
         _hasGuidedSnapshot = true;
         _isCompletingGuided = false;
@@ -444,6 +448,7 @@ public partial class SessionPage : IAsyncDisposable
 
         GuidedSessionSummary summary = _guidedTracker.BuildSummary(DateTimeOffset.UtcNow, TargetPercent);
         await GuidedSummaryDataService.SaveAsync(summary, CancellationToken.None);
+        await GuidedHistoryDataService.SaveAsync(summary, CancellationToken.None);
         _guidedSummary = summary;
     }
 

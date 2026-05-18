@@ -14,4 +14,6 @@ public static class ValidationConstants
     public const int RepHoldMinimumMs = 300;
     public const double RepEnterThresholdRatio = 1.0;
     public const double RepExitThresholdRatio = 0.85;
+    public const int ProgressTrendDays = 7;
+    public const int ProgressComparisonDays = 7;
 }

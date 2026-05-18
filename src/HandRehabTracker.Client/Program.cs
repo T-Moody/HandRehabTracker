@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using HandRehabTracker.Client;
+using HandRehabTracker.Client.Features.Progress;
 using HandRehabTracker.Client.Features.Session.Calibration;
 using HandRehabTracker.Client.Features.Session.Guided;
 using HandRehabTracker.Client.Features.Session.Metrics;
@@ -17,6 +18,8 @@ builder.Services.AddScoped<ISessionCalibrationDataService, SessionCalibrationDat
 builder.Services.AddScoped<ISessionMetricsDataService, SessionMetricsDataService>();
 builder.Services.AddScoped<IGuidedExerciseSettingsDataService, GuidedExerciseSettingsDataService>();
 builder.Services.AddScoped<IGuidedSessionSummaryDataService, GuidedSessionSummaryDataService>();
+builder.Services.AddScoped<IGuidedSessionHistoryDataService, GuidedSessionHistoryDataService>();
+builder.Services.AddScoped<IProgressInsightsDataService, ProgressInsightsDataService>();
 builder.Services.AddScoped<HandTrackingInteropService>();
 
 await builder.Build().RunAsync();

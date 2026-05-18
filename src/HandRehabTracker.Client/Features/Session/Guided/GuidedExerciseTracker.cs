@@ -4,27 +4,32 @@ namespace HandRehabTracker.Client.Features.Session.Guided;
 
 public sealed class GuidedExerciseTracker
 {
+    private readonly SessionId _sessionId;
     private readonly GuidedExerciseSettings _settings;
     private readonly DateTimeOffset _startedAtUtc;
     private readonly HandAngles _targetAngles;
     private readonly HandAngles _enterAngles;
     private readonly HandAngles _exitAngles;
     private readonly RepTrackingEngine _repTracking;
+    private HandAngles _maxAngles;
 
-    public GuidedExerciseTracker(GuidedExerciseSettings settings, HandAngles targetAngles, DateTimeOffset startedAtUtc)
+    public GuidedExerciseTracker(SessionId sessionId, GuidedExerciseSettings settings, HandAngles targetAngles, DateTimeOffset startedAtUtc)
     {
+        _sessionId = sessionId;
         _settings = settings.Normalize();
         _targetAngles = targetAngles;
         _enterAngles = targetAngles.Scale(ValidationConstants.RepEnterThresholdRatio);
         _exitAngles = targetAngles.Scale(ValidationConstants.RepExitThresholdRatio);
         _repTracking = new RepTrackingEngine(TimeSpan.FromSeconds(_settings.HoldSeconds));
         _startedAtUtc = startedAtUtc;
+        _maxAngles = HandAngles.Empty;
     }
 
     public HandAngles TargetAngles => _targetAngles;
 
     public GuidedExerciseSnapshot Update(long timestampMs, HandAngles currentAngles)
     {
+        UpdateMaxAngles(currentAngles);
         bool aboveTarget = IsAboveTarget(currentAngles);
         bool belowExit = IsBelowExit(currentAngles);
         RepStateSnapshot repSnapshot = _repTracking.Update(timestampMs, aboveTarget, belowExit);
@@ -42,6 +47,7 @@ public sealed class GuidedExerciseTracker
         }
 
         return new GuidedSessionSummary(
+            _sessionId,
             _settings,
             _startedAtUtc,
             endedAtUtc,
@@ -49,7 +55,13 @@ public sealed class GuidedExerciseTracker
             _repTracking.RepCount,
             _repTracking.MaxHold,
             _targetAngles,
-            targetPercent);
+            targetPercent,
+            _maxAngles);
+    }
+
+    private void UpdateMaxAngles(HandAngles currentAngles)
+    {
+        _maxAngles = _maxAngles.Max(currentAngles);
     }
 
     private bool IsAboveTarget(HandAngles current)

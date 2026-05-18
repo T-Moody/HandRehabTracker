@@ -1,7 +1,8 @@
 const dbConfig = {
     name: "handrehab-metrics-v1",
-    version: 1,
-    store: "sessions"
+    version: 2,
+    sessionsStore: "sessions",
+    guidedStore: "guidedSessions"
 };
 
 function openDb() {
@@ -15,8 +16,11 @@ function openDb() {
 
         request.onupgradeneeded = () => {
             const db = request.result;
-            if (!db.objectStoreNames.contains(dbConfig.store)) {
-                db.createObjectStore(dbConfig.store, { keyPath: "id" });
+            if (!db.objectStoreNames.contains(dbConfig.sessionsStore)) {
+                db.createObjectStore(dbConfig.sessionsStore, { keyPath: "id" });
+            }
+            if (!db.objectStoreNames.contains(dbConfig.guidedStore)) {
+                db.createObjectStore(dbConfig.guidedStore, { keyPath: "id" });
             }
         };
 
@@ -34,11 +38,37 @@ function getEndedAtMs(session) {
 }
 
 export async function saveSession(session) {
+    return saveRecord(dbConfig.sessionsStore, session);
+}
+
+export async function saveGuidedSession(session) {
+    return saveRecord(dbConfig.guidedStore, session);
+}
+
+export async function getAllSessions() {
+    return getAllRecords(dbConfig.sessionsStore, "Failed to load sessions.");
+}
+
+export async function getAllGuidedSessions() {
+    return getAllRecords(dbConfig.guidedStore, "Failed to load guided sessions.");
+}
+
+export async function getLatestSession() {
+    const sessions = await getAllSessions();
+    return getLatestRecord(sessions);
+}
+
+export async function getLatestGuidedSession() {
+    const sessions = await getAllGuidedSessions();
+    return getLatestRecord(sessions);
+}
+
+async function saveRecord(storeName, record) {
     const db = await openDb();
     return new Promise((resolve, reject) => {
-        const transaction = db.transaction(dbConfig.store, "readwrite");
-        const store = transaction.objectStore(dbConfig.store);
-        store.put(session);
+        const transaction = db.transaction(storeName, "readwrite");
+        const store = transaction.objectStore(storeName);
+        store.put(record);
 
         transaction.oncomplete = () => {
             db.close();
@@ -57,15 +87,15 @@ export async function saveSession(session) {
     });
 }
 
-export async function getAllSessions() {
+async function getAllRecords(storeName, errorMessage) {
     const db = await openDb();
     return new Promise((resolve, reject) => {
-        const transaction = db.transaction(dbConfig.store, "readonly");
-        const store = transaction.objectStore(dbConfig.store);
+        const transaction = db.transaction(storeName, "readonly");
+        const store = transaction.objectStore(storeName);
         const request = store.getAll();
 
         request.onsuccess = () => resolve(request.result || []);
-        request.onerror = () => reject(request.error || new Error("Failed to load sessions."));
+        request.onerror = () => reject(request.error || new Error(errorMessage));
 
         transaction.oncomplete = () => {
             db.close();
@@ -81,8 +111,7 @@ export async function getAllSessions() {
     });
 }
 
-export async function getLatestSession() {
-    const sessions = await getAllSessions();
+function getLatestRecord(sessions) {
     if (!sessions || sessions.length === 0) {
         return null;
     }

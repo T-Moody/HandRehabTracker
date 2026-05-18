@@ -1,5 +1,15 @@
 <MudPaper Class="hrt-card" Elevation="0">
-    <MudText Typo="Typo.subtitle1">Stability Score</MudText>
-    <MudText Typo="Typo.body2" Class="hrt-muted">Low wrist drift indicates better control.</MudText>
-    <MudText Typo="Typo.h4">82 / 100</MudText>
+    <MudText Typo="Typo.subtitle1">Recovery vs Baseline</MudText>
+    <MudText Typo="Typo.body2" Class="hrt-muted">Latest guided recovery and weekly change.</MudText>
+    @if (!HasRecovery)
+    {
+        <MudText Typo="Typo.body2" Class="hrt-muted">
+            Calibrate and complete a guided session to see recovery progress.
+        </MudText>
+    }
+    else
+    {
+        <MudText Typo="Typo.h4">@RecoveryPercentText</MudText>
+        <MudText Typo="Typo.caption" Class="hrt-muted">@WeeklyChangeText</MudText>
+    }
 </MudPaper>
