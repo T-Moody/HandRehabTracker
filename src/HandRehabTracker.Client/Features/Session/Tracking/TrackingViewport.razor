@@ -7,6 +7,12 @@
     <div class="hrt-tracking__stage">
         <video id="@VideoElementId" class="hrt-tracking__video" autoplay playsinline></video>
         <canvas id="@CanvasElementId" class="hrt-tracking__canvas"></canvas>
+        @if (Overlay is not null)
+        {
+            <div class="hrt-tracking__overlay">
+                @Overlay
+            </div>
+        }
     </div>
 
     <MudText Typo="Typo.body2" Class="hrt-muted">
@@ -14,7 +20,8 @@
     </MudText>
 
     <div class="hrt-session__actions">
-        <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Large" Disabled="@IsCalibrating"
+        <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Large"
+                   Disabled="@(!HasSessionBaseline || IsCalibrating || IsTracking)"
                    OnClick="@StartTracking">
             Start Tracking
         </MudButton>

@@ -1,0 +1,33 @@
+<div class="hrt-guided__overlay">
+    <div class="hrt-guided__overlay-header">
+        <div>
+            <div class="hrt-guided__overlay-title">Guided</div>
+            <div class="hrt-guided__overlay-sub">@ModeText</div>
+        </div>
+        <div class="hrt-guided__overlay-chip">@TargetLine</div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(TargetDetail))
+    {
+        <div class="hrt-guided__overlay-target">@TargetDetail</div>
+    }
+
+    <div class="hrt-guided__overlay-metrics">
+        <div class="hrt-guided__overlay-metric">
+            <div class="hrt-guided__overlay-label">Hold</div>
+            <div class="hrt-guided__overlay-value">@HoldText</div>
+            <div class="hrt-guided__overlay-note">Goal @HoldGoalText</div>
+            <div class="hrt-guided__bar" style="@HoldProgressStyle">
+                <div class="hrt-guided__bar-fill"></div>
+            </div>
+        </div>
+        <div class="hrt-guided__overlay-metric">
+            <div class="hrt-guided__overlay-label">Reps</div>
+            <div class="hrt-guided__overlay-value">@RepText</div>
+            <div class="hrt-guided__overlay-note">Target @Settings.RepGoal</div>
+            <div class="hrt-guided__bar" style="@RepProgressStyle">
+                <div class="hrt-guided__bar-fill"></div>
+            </div>
+        </div>
+    </div>
+</div>

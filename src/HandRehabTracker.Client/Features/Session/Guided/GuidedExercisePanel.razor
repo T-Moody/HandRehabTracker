@@ -1,0 +1,61 @@
+@using HandRehabTracker.Client.Features.Session
+
+<MudPaper Class="hrt-card hrt-card--guided" Elevation="0">
+    <div class="hrt-card__header">
+        <MudText Typo="Typo.subtitle1">Guided Exercise</MudText>
+        <MudChip T="string" Color="Color.Secondary" Variant="Variant.Outlined" Size="Size.Small">@StatusChipText</MudChip>
+    </div>
+
+    <MudText Typo="Typo.body2" Class="hrt-muted">
+        Tune your target, hold, and rep goal. Guided mode stops automatically when the goal is met.
+    </MudText>
+
+    <div class="hrt-guided__panel">
+        <MudSelect T="GuidedHandMode" Label="Mode" Value="@Settings.HandMode" ValueChanged="@OnModeChanged"
+                   Disabled="@IsSettingsLocked">
+            <MudSelectItem Value="GuidedHandMode.SingleFinger">Single finger</MudSelectItem>
+            <MudSelectItem Value="GuidedHandMode.WholeHand">Whole hand</MudSelectItem>
+        </MudSelect>
+
+        <MudSelect T="FingerName" Label="Finger" Value="@Settings.Finger" ValueChanged="@OnFingerChanged"
+                   Disabled="@IsFingerLocked">
+            <MudSelectItem Value="FingerName.Thumb">Thumb</MudSelectItem>
+            <MudSelectItem Value="FingerName.Index">Index</MudSelectItem>
+            <MudSelectItem Value="FingerName.Middle">Middle</MudSelectItem>
+            <MudSelectItem Value="FingerName.Ring">Ring</MudSelectItem>
+            <MudSelectItem Value="FingerName.Pinky">Pinky</MudSelectItem>
+        </MudSelect>
+
+        <MudSelect T="int" Label="Hold Goal" Value="@Settings.HoldSeconds" ValueChanged="@OnHoldSecondsChanged"
+                   Disabled="@IsSettingsLocked">
+            @foreach (int option in HoldSecondsOptions)
+            {
+                <MudSelectItem Value="@option">@FormatSeconds(option)</MudSelectItem>
+            }
+        </MudSelect>
+
+        <MudSelect T="int" Label="Rep Goal" Value="@Settings.RepGoal" ValueChanged="@OnRepGoalChanged"
+                   Disabled="@IsSettingsLocked">
+            @foreach (int option in RepGoalOptions)
+            {
+                <MudSelectItem Value="@option">@option reps</MudSelectItem>
+            }
+        </MudSelect>
+    </div>
+
+    <div class="hrt-guided__targets">
+        <MudText Typo="Typo.overline">@TargetHeadline</MudText>
+        <MudText Typo="Typo.body2">@TargetDetail</MudText>
+    </div>
+
+    <div class="hrt-session__actions">
+        <MudButton Variant="Variant.Filled" Color="Color.Secondary" Size="Size.Large" Disabled="@IsStartDisabled"
+                   OnClick="@StartGuided">
+            Start Guided
+        </MudButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Secondary" Size="Size.Large" Disabled="@(!IsGuidedTracking)"
+                   OnClick="@StopGuided">
+            Stop Guided
+        </MudButton>
+    </div>
+</MudPaper>

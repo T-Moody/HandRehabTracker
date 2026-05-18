@@ -23,6 +23,9 @@ public partial class TrackingViewport
     public string StatusText { get; set; } = string.Empty;
 
     [Parameter]
+    public RenderFragment? Overlay { get; set; }
+
+    [Parameter]
     public EventCallback StartTracking { get; set; }
 
     [Parameter]

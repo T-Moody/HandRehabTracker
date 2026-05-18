@@ -15,7 +15,7 @@ const state = {
     calibrationStartMs: 0,
     calibrationDurationMs: 0,
     minEmitIntervalMs: 0,
-    calibrationMax: { mcp: 0, pip: 0, dip: 0 }
+    calibrationMax: buildEmptyHandAngles()
 };
 
 const assetPaths = {
@@ -44,7 +44,7 @@ async function startSession(dotNetRef, options, mode) {
     state.calibrationDurationMs = options.calibrationDurationMs || 2500;
     state.minEmitIntervalMs = options.minEmitIntervalMs || 120;
     state.calibrationStartMs = performance.now();
-    state.calibrationMax = { mcp: 0, pip: 0, dip: 0 };
+    state.calibrationMax = buildEmptyHandAngles();
     state.lastEmitMs = 0;
     state.lastProgressEmitMs = 0;
 
@@ -180,9 +180,7 @@ function processFrame() {
 }
 
 function updateCalibration(angles, nowMs) {
-    state.calibrationMax.mcp = Math.max(state.calibrationMax.mcp, angles.mcp);
-    state.calibrationMax.pip = Math.max(state.calibrationMax.pip, angles.pip);
-    state.calibrationMax.dip = Math.max(state.calibrationMax.dip, angles.dip);
+    updateMaxHandAngles(state.calibrationMax, angles);
 
     const progress = Math.min((nowMs - state.calibrationStartMs) / state.calibrationDurationMs, 1);
     if (nowMs - state.lastProgressEmitMs > 120) {
@@ -192,9 +190,11 @@ function updateCalibration(angles, nowMs) {
 
     if (progress >= 1) {
         notifyDotNet("OnCalibrationComplete", {
-            mcp: state.calibrationMax.mcp,
-            pip: state.calibrationMax.pip,
-            dip: state.calibrationMax.dip,
+            thumb: state.calibrationMax.thumb,
+            index: state.calibrationMax.index,
+            middle: state.calibrationMax.middle,
+            ring: state.calibrationMax.ring,
+            pinky: state.calibrationMax.pinky,
             hand: state.expectedHand || "Unknown"
         });
         stop();
@@ -208,9 +208,11 @@ function emitTracking(angles, hand, nowMs) {
 
     state.lastEmitMs = nowMs;
     notifyDotNet("OnTrackingUpdate", {
-        mcp: angles.mcp,
-        pip: angles.pip,
-        dip: angles.dip,
+        thumb: angles.thumb,
+        index: angles.index,
+        middle: angles.middle,
+        ring: angles.ring,
+        pinky: angles.pinky,
         timestampMs: Math.round(nowMs),
         hand: hand || "Unknown"
     });
@@ -246,21 +248,60 @@ function extractHandedness(result) {
 }
 
 function computeAngles(landmarks) {
-    if (landmarks.length < 9) {
+    if (landmarks.length < 21) {
         return null;
     }
 
     const wrist = landmarks[0];
-    const mcp = landmarks[5];
-    const pip = landmarks[6];
-    const dip = landmarks[7];
-    const tip = landmarks[8];
+
+    return {
+        thumb: computeFingerAngles(landmarks, wrist, 1, 2, 3, 4),
+        index: computeFingerAngles(landmarks, wrist, 5, 6, 7, 8),
+        middle: computeFingerAngles(landmarks, wrist, 9, 10, 11, 12),
+        ring: computeFingerAngles(landmarks, wrist, 13, 14, 15, 16),
+        pinky: computeFingerAngles(landmarks, wrist, 17, 18, 19, 20)
+    };
+}
+
+function computeFingerAngles(landmarks, wrist, mcpIndex, pipIndex, dipIndex, tipIndex) {
+    const mcp = landmarks[mcpIndex];
+    const pip = landmarks[pipIndex];
+    const dip = landmarks[dipIndex];
+    const tip = landmarks[tipIndex];
 
     return {
         mcp: angleBetween(wrist, mcp, pip),
         pip: angleBetween(mcp, pip, dip),
         dip: angleBetween(pip, dip, tip)
     };
+}
+
+function buildEmptyFingerAngles() {
+    return { mcp: 0, pip: 0, dip: 0 };
+}
+
+function buildEmptyHandAngles() {
+    return {
+        thumb: buildEmptyFingerAngles(),
+        index: buildEmptyFingerAngles(),
+        middle: buildEmptyFingerAngles(),
+        ring: buildEmptyFingerAngles(),
+        pinky: buildEmptyFingerAngles()
+    };
+}
+
+function updateMaxHandAngles(target, source) {
+    updateMaxFingerAngles(target.thumb, source.thumb);
+    updateMaxFingerAngles(target.index, source.index);
+    updateMaxFingerAngles(target.middle, source.middle);
+    updateMaxFingerAngles(target.ring, source.ring);
+    updateMaxFingerAngles(target.pinky, source.pinky);
+}
+
+function updateMaxFingerAngles(target, source) {
+    target.mcp = Math.max(target.mcp, source.mcp);
+    target.pip = Math.max(target.pip, source.pip);
+    target.dip = Math.max(target.dip, source.dip);
 }
 
 function angleBetween(a, b, c) {

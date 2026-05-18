@@ -4,6 +4,6 @@ namespace HandRehabTracker.Client.Features.Session.Calibration;
 
 public readonly record struct GoodHandCalibration(
     HandSide GoodHand,
-    JointAngles MaxFlexion,
+    HandAngles MaxFlexion,
     double TargetPercent,
     DateTimeOffset CalibratedAt);

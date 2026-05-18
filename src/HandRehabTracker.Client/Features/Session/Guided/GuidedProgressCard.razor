@@ -1,0 +1,40 @@
+<MudPaper Class="hrt-card hrt-card--guided" Elevation="0">
+    <div class="hrt-card__header">
+        <MudText Typo="Typo.subtitle1">Guided Progress</MudText>
+        <MudChip T="string" Color="Color.Secondary" Variant="Variant.Filled" Size="Size.Small">@StatusChipText</MudChip>
+    </div>
+
+    <div class="hrt-guided__grid">
+        <div class="hrt-guided__metric">
+            <MudText Typo="Typo.overline">Reps</MudText>
+            <MudText Typo="Typo.h4">@RepText</MudText>
+            <MudText Typo="Typo.caption" Class="hrt-muted">@RepGoalText</MudText>
+        </div>
+        <div class="hrt-guided__metric">
+            <MudText Typo="Typo.overline">Hold</MudText>
+            <MudText Typo="Typo.h4">@HoldText</MudText>
+            <MudText Typo="Typo.caption" Class="hrt-muted">@HoldGoalText</MudText>
+        </div>
+        <div class="hrt-guided__metric">
+            <MudText Typo="Typo.overline">Elapsed</MudText>
+            <MudText Typo="Typo.h4">@ElapsedText</MudText>
+            <MudText Typo="Typo.caption" Class="hrt-muted">Session time</MudText>
+        </div>
+        <div class="hrt-guided__metric">
+            <MudText Typo="Typo.overline">Max Hold</MudText>
+            <MudText Typo="Typo.h4">@MaxHoldText</MudText>
+            <MudText Typo="Typo.caption" Class="hrt-muted">Best rep</MudText>
+        </div>
+    </div>
+
+    <div class="hrt-guided__bars">
+        <div>
+            <MudText Typo="Typo.caption" Class="hrt-muted">Rep Progress</MudText>
+            <MudProgressLinear Value="@RepProgressPercent" Color="Color.Secondary" Rounded="true" />
+        </div>
+        <div>
+            <MudText Typo="Typo.caption" Class="hrt-muted">Hold Progress</MudText>
+            <MudProgressLinear Value="@HoldProgressPercent" Color="Color.Primary" Rounded="true" />
+        </div>
+    </div>
+</MudPaper>

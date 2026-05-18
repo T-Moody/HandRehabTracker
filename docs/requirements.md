@@ -52,7 +52,11 @@ This is NOT intended to replace medical treatment. The goal is to improve rehab 
 **Goal:** Guide users through simple rehab exercises.
 **Features:**
 
-- Target bend angle, Timed holds, Rep goals, Visual feedback, Session completion summary
+- [x] Target bend angle
+- [x] Timed holds
+- [x] Rep goals
+- [x] Visual feedback
+- [x] Session completion summary
 - Example: “Reach 60° for 3 seconds × 10 reps”
   **Success Criteria:** User can complete a structured rehab session.
 

@@ -1,5 +1,6 @@
 using System.Globalization;
 using HandRehabTracker.Client.Features.Session.Calibration;
+using HandRehabTracker.Client.Features.Session.Guided;
 using HandRehabTracker.Client.Features.Session.Metrics;
 using HandRehabTracker.Client.Features.Session.Tracking;
 using Microsoft.AspNetCore.Components;
@@ -13,15 +14,25 @@ public partial class SessionPage : IAsyncDisposable
     private const string CanvasElementIdValue = "hrt-canvas";
 
     private readonly JointAngles _zeroAngles = JointAngles.Empty;
+    private readonly HandAngles _zeroHandAngles = HandAngles.Empty;
 
     private DotNetObjectReference<SessionPage>? _dotNetRef;
     private GoodHandCalibration? _baseline;
+    private HandAngles _targetHandAngles = HandAngles.Empty;
+    private HandAngles _currentHandAngles = HandAngles.Empty;
     private JointAngles _targetAngles = JointAngles.Empty;
     private JointAngles _currentAngles = JointAngles.Empty;
     private SessionMetricsTracker? _metricsTracker;
     private SessionMetricsSnapshot _metricsSnapshot = SessionMetricsSnapshot.Empty;
     private SessionMetricsSummary? _latestSummary;
     private bool _hasMetricsSnapshot;
+    private GuidedExerciseSettings _guidedSettings = GuidedExerciseSettings.Default;
+    private GuidedExerciseTracker? _guidedTracker;
+    private GuidedExerciseSnapshot _guidedSnapshot = GuidedExerciseSnapshot.Empty;
+    private GuidedSessionSummary? _guidedSummary;
+    private bool _hasGuidedSnapshot;
+    private bool _isCompletingGuided;
+    private SessionTrackingMode _trackingMode = SessionTrackingMode.Idle;
 
     [Inject]
     public HandTrackingInteropService TrackingInterop { get; set; } = null!;
@@ -32,15 +43,29 @@ public partial class SessionPage : IAsyncDisposable
     [Inject]
     public ISessionMetricsDataService MetricsDataService { get; set; } = null!;
 
+    [Inject]
+    public IGuidedExerciseSettingsDataService GuidedSettingsDataService { get; set; } = null!;
+
+    [Inject]
+    public IGuidedSessionSummaryDataService GuidedSummaryDataService { get; set; } = null!;
+
     public HandSide GoodHand { get; private set; } = HandSide.Right;
 
     public double TargetPercent { get; private set; } = ValidationConstants.DefaultTargetPercent;
 
     public IReadOnlyList<double> TargetPercentOptions => ValidationConstants.TargetPercentOptions;
 
+    public IReadOnlyList<int> GuidedHoldSecondsOptions => ValidationConstants.GuidedHoldSecondsOptions;
+
+    public IReadOnlyList<int> GuidedRepGoalOptions => ValidationConstants.GuidedRepGoalOptions;
+
     public bool IsCalibrating { get; private set; }
 
-    public bool IsTracking { get; private set; }
+    public bool IsTracking => _trackingMode != SessionTrackingMode.Idle;
+
+    public bool IsGuidedTracking => _trackingMode == SessionTrackingMode.Guided;
+
+    public bool IsFreeTracking => _trackingMode == SessionTrackingMode.Free;
 
     public double CalibrationProgress { get; private set; }
 
@@ -69,7 +94,12 @@ public partial class SessionPage : IAsyncDisposable
 
     public string CanvasElementId => CanvasElementIdValue;
 
-    public string TrackingStatusText => IsTracking ? "Tracking" : "Idle";
+    public string TrackingStatusText => _trackingMode switch
+    {
+        SessionTrackingMode.Guided => "Guided",
+        SessionTrackingMode.Free => "Tracking",
+        _ => "Idle"
+    };
 
     public string McpCurrentText => FormatAngle(_currentAngles.Mcp);
 
@@ -117,13 +147,31 @@ public partial class SessionPage : IAsyncDisposable
         ? BuildLatestSessionDetail(_latestSummary.Value)
         : string.Empty;
 
+    public string GuidedTargetHeadline => _baseline.HasValue
+        ? $"Target {TargetPercent:P0} of baseline"
+        : "Target --";
+
+    public string GuidedTargetDetail => _baseline.HasValue
+        ? BuildGuidedTargetDetail()
+        : "Calibrate to view target angles.";
+
+    public string GuidedOverlayTargetText => _baseline.HasValue
+        ? $"Target {TargetPercent:P0} baseline"
+        : "Target --";
+
+    public string GuidedOverlayTargetDetail => _baseline.HasValue
+        ? BuildGuidedOverlayTargetDetail()
+        : string.Empty;
+
     public string ErrorMessage { get; private set; } = string.Empty;
 
     protected override async Task OnInitializedAsync()
     {
         _dotNetRef = DotNetObjectReference.Create(this);
+        await LoadGuidedSettingsAsync();
         await LoadBaselineAsync();
         await LoadLatestSummaryAsync();
+        await LoadGuidedSummaryAsync();
     }
 
     private async Task LoadBaselineAsync()
@@ -133,8 +181,33 @@ public partial class SessionPage : IAsyncDisposable
         {
             GoodHand = _baseline.Value.GoodHand;
             TargetPercent = _baseline.Value.TargetPercent;
-            _targetAngles = _baseline.Value.MaxFlexion.Scale(TargetPercent);
         }
+
+        RefreshTargets();
+    }
+
+    private async Task LoadGuidedSettingsAsync()
+    {
+        _guidedSettings = await GuidedSettingsDataService.GetAsync(CancellationToken.None);
+        _guidedSettings = _guidedSettings.Normalize();
+    }
+
+    private async Task LoadGuidedSummaryAsync()
+    {
+        _guidedSummary = await GuidedSummaryDataService.GetLatestAsync(CancellationToken.None);
+    }
+
+    private void RefreshTargets()
+    {
+        if (_baseline.HasValue)
+        {
+            _targetHandAngles = _baseline.Value.MaxFlexion.Scale(TargetPercent);
+            _targetAngles = _targetHandAngles.GetFinger(_guidedSettings.Finger);
+            return;
+        }
+
+        _targetHandAngles = HandAngles.Empty;
+        _targetAngles = JointAngles.Empty;
     }
 
     private async Task LoadLatestSummaryAsync()
@@ -155,10 +228,18 @@ public partial class SessionPage : IAsyncDisposable
         if (_baseline.HasValue)
         {
             _baseline = _baseline.Value with { TargetPercent = TargetPercent };
-            _targetAngles = _baseline.Value.MaxFlexion.Scale(TargetPercent);
+            RefreshTargets();
             await CalibrationDataService.SaveAsync(_baseline.Value, CancellationToken.None);
         }
 
+        await InvokeAsync(StateHasChanged);
+    }
+
+    public async Task OnGuidedSettingsChanged(GuidedExerciseSettings settings)
+    {
+        _guidedSettings = settings.Normalize();
+        RefreshTargets();
+        await GuidedSettingsDataService.SaveAsync(_guidedSettings, CancellationToken.None);
         await InvokeAsync(StateHasChanged);
     }
 
@@ -196,13 +277,16 @@ public partial class SessionPage : IAsyncDisposable
         }
 
         ErrorMessage = string.Empty;
-        IsTracking = true;
+        _trackingMode = SessionTrackingMode.Free;
         _currentAngles = _zeroAngles;
+        _currentHandAngles = _zeroHandAngles;
         SessionId sessionId = SessionId.New();
         DateTimeOffset startedAtUtc = DateTimeOffset.UtcNow;
         _metricsTracker = new SessionMetricsTracker(sessionId, _targetAngles, startedAtUtc);
         _metricsSnapshot = SessionMetricsSnapshot.Empty;
         _hasMetricsSnapshot = true;
+        _guidedTracker = null;
+        _hasGuidedSnapshot = false;
         StateHasChanged();
 
         await TrackingInterop.StartTrackingAsync(_dotNetRef!, BuildOptions(GetBadHandString()));
@@ -216,7 +300,53 @@ public partial class SessionPage : IAsyncDisposable
         }
 
         await TrackingInterop.StopAsync();
+        if (_trackingMode == SessionTrackingMode.Guided)
+        {
+            await FinalizeGuidedAsync(false);
+            return;
+        }
+
         await FinalizeTrackingAsync(true);
+    }
+
+    public async Task StartGuidedAsync()
+    {
+        if (IsTracking)
+        {
+            return;
+        }
+
+        if (!_baseline.HasValue)
+        {
+            ErrorMessage = "Calibration required before guided exercise.";
+            return;
+        }
+
+        ErrorMessage = string.Empty;
+        _trackingMode = SessionTrackingMode.Guided;
+        _currentAngles = _zeroAngles;
+        _currentHandAngles = _zeroHandAngles;
+        DateTimeOffset startedAtUtc = DateTimeOffset.UtcNow;
+        _guidedTracker = new GuidedExerciseTracker(_guidedSettings, _targetHandAngles, startedAtUtc);
+        _guidedSnapshot = GuidedExerciseSnapshot.Empty;
+        _hasGuidedSnapshot = true;
+        _isCompletingGuided = false;
+        _metricsTracker = null;
+        _hasMetricsSnapshot = false;
+        StateHasChanged();
+
+        await TrackingInterop.StartTrackingAsync(_dotNetRef!, BuildOptions(GetBadHandString()));
+    }
+
+    public async Task StopGuidedAsync()
+    {
+        if (_trackingMode != SessionTrackingMode.Guided)
+        {
+            return;
+        }
+
+        await TrackingInterop.StopAsync();
+        await FinalizeGuidedAsync(false);
     }
 
     [JSInvokable]
@@ -229,9 +359,9 @@ public partial class SessionPage : IAsyncDisposable
     [JSInvokable]
     public async Task OnCalibrationComplete(Tracking.CalibrationResultPayload payload)
     {
-        JointAngles maxFlexion = new(payload.Mcp, payload.Pip, payload.Dip);
+        HandAngles maxFlexion = payload.ToHandAngles();
         _baseline = new GoodHandCalibration(GoodHand, maxFlexion, TargetPercent, DateTimeOffset.UtcNow);
-        _targetAngles = maxFlexion.Scale(TargetPercent);
+        RefreshTargets();
 
         await CalibrationDataService.SaveAsync(_baseline.Value, CancellationToken.None);
 
@@ -243,11 +373,25 @@ public partial class SessionPage : IAsyncDisposable
     [JSInvokable]
     public async Task OnTrackingUpdate(Tracking.HandAnglesPayload payload)
     {
-        _currentAngles = new JointAngles(payload.Mcp, payload.Pip, payload.Dip);
-        if (_metricsTracker is not null)
+        _currentHandAngles = payload.ToHandAngles();
+        _currentAngles = _currentHandAngles.GetFinger(_guidedSettings.Finger);
+
+        if (_trackingMode == SessionTrackingMode.Free && _metricsTracker is not null)
         {
             _metricsSnapshot = _metricsTracker.Update(payload.TimestampMs, _currentAngles);
             _hasMetricsSnapshot = true;
+        }
+
+        if (_trackingMode == SessionTrackingMode.Guided && _guidedTracker is not null)
+        {
+            _guidedSnapshot = _guidedTracker.Update(payload.TimestampMs, _currentHandAngles);
+            _hasGuidedSnapshot = true;
+
+            if (_guidedSnapshot.IsComplete)
+            {
+                await CompleteGuidedAsync();
+                return;
+            }
         }
         await InvokeAsync(StateHasChanged);
     }
@@ -267,11 +411,15 @@ public partial class SessionPage : IAsyncDisposable
         if (IsTracking)
         {
             await TrackingInterop.StopAsync();
+            if (_trackingMode == SessionTrackingMode.Guided)
+            {
+                await FinalizeGuidedAsync(false);
+                return;
+            }
+
             await FinalizeTrackingAsync(false);
             return;
         }
-
-        IsTracking = false;
         await InvokeAsync(StateHasChanged);
     }
 
@@ -287,6 +435,18 @@ public partial class SessionPage : IAsyncDisposable
         _latestSummary = summary;
     }
 
+    private async Task PersistGuidedSummaryAsync()
+    {
+        if (_guidedTracker is null)
+        {
+            return;
+        }
+
+        GuidedSessionSummary summary = _guidedTracker.BuildSummary(DateTimeOffset.UtcNow, TargetPercent);
+        await GuidedSummaryDataService.SaveAsync(summary, CancellationToken.None);
+        _guidedSummary = summary;
+    }
+
     private async Task FinalizeTrackingAsync(bool persistSummary)
     {
         if (persistSummary)
@@ -294,9 +454,35 @@ public partial class SessionPage : IAsyncDisposable
             await PersistSessionSummaryAsync();
         }
 
-        IsTracking = false;
+        _trackingMode = SessionTrackingMode.Idle;
         _metricsTracker = null;
         await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task FinalizeGuidedAsync(bool persistSummary)
+    {
+        if (persistSummary)
+        {
+            await PersistGuidedSummaryAsync();
+        }
+
+        _trackingMode = SessionTrackingMode.Idle;
+        _guidedTracker = null;
+        _hasGuidedSnapshot = false;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task CompleteGuidedAsync()
+    {
+        if (_isCompletingGuided || _guidedTracker is null)
+        {
+            return;
+        }
+
+        _isCompletingGuided = true;
+        await TrackingInterop.StopAsync();
+        await FinalizeGuidedAsync(true);
+        _isCompletingGuided = false;
     }
 
     private HandTrackingStartOptions BuildOptions(string trackedHand)
@@ -334,6 +520,67 @@ public partial class SessionPage : IAsyncDisposable
     private static string FormatTarget(double value)
     {
         return value <= 0 ? "Target --" : $"Target {Math.Round(value)} deg";
+    }
+
+    private string BuildGuidedTargetDetail()
+    {
+        if (_guidedSettings.HandMode == GuidedHandMode.WholeHand)
+        {
+            string[] lines =
+            [
+                FormatFingerLine("Thumb", _targetHandAngles.Thumb),
+                FormatFingerLine("Index", _targetHandAngles.Index),
+                FormatFingerLine("Middle", _targetHandAngles.Middle),
+                FormatFingerLine("Ring", _targetHandAngles.Ring),
+                FormatFingerLine("Pinky", _targetHandAngles.Pinky)
+            ];
+
+            return string.Join(" | ", lines);
+        }
+
+        JointAngles target = _targetHandAngles.GetFinger(_guidedSettings.Finger);
+        string fingerLabel = _guidedSettings.Finger.ToString();
+        return $"{fingerLabel} {FormatJointAnglesVerbose(target)}";
+    }
+
+    private string BuildGuidedOverlayTargetDetail()
+    {
+        if (_guidedSettings.HandMode == GuidedHandMode.WholeHand)
+        {
+            return BuildGuidedTargetDetail();
+        }
+
+        JointAngles target = _targetHandAngles.GetFinger(_guidedSettings.Finger);
+        return $"{_guidedSettings.Finger} {FormatAnglesCompact(target)}";
+    }
+
+    private static string FormatAnglesCompact(JointAngles angles)
+    {
+        string mcp = FormatAngleValue(angles.Mcp);
+        string pip = FormatAngleValue(angles.Pip);
+        string dip = FormatAngleValue(angles.Dip);
+        return $"{mcp}/{pip}/{dip} deg";
+    }
+
+    private static string FormatJointAnglesVerbose(JointAngles angles)
+    {
+        string mcp = FormatAngleValue(angles.Mcp);
+        string pip = FormatAngleValue(angles.Pip);
+        string dip = FormatAngleValue(angles.Dip);
+        return $"MCP {mcp} / PIP {pip} / DIP {dip} deg";
+    }
+
+    private static string FormatFingerLine(string label, JointAngles angles)
+    {
+        string compact = FormatAnglesCompact(angles);
+        return $"{label} {compact}";
+    }
+
+    private static string FormatAngleValue(double value)
+    {
+        return value <= 0
+            ? "--"
+            : Math.Round(value).ToString(CultureInfo.InvariantCulture);
     }
 
     private static string FormatHoldDuration(TimeSpan duration)

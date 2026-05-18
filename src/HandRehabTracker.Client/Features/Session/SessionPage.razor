@@ -1,5 +1,6 @@
 @page "/session"
 @using HandRehabTracker.Client.Features.Session.Calibration
+@using HandRehabTracker.Client.Features.Session.Guided
 @using HandRehabTracker.Client.Features.Session.Intro
 @using HandRehabTracker.Client.Features.Session.Metrics
 @using HandRehabTracker.Client.Features.Session.Tracking
@@ -16,6 +17,12 @@
                       CalibrationSecondsRemaining="@CalibrationSecondsRemaining" StartCalibration="@StartCalibrationAsync"
                       StartTracking="@StartTrackingAsync" />
 
+    <GuidedExercisePanel Settings="@_guidedSettings" SettingsChanged="@OnGuidedSettingsChanged"
+                         HoldSecondsOptions="@GuidedHoldSecondsOptions" RepGoalOptions="@GuidedRepGoalOptions"
+                         IsTracking="@IsTracking" IsGuidedTracking="@IsGuidedTracking" IsCalibrating="@IsCalibrating"
+                         HasSessionBaseline="@HasSessionBaseline" TargetHeadline="@GuidedTargetHeadline"
+                         TargetDetail="@GuidedTargetDetail" StartGuided="@StartGuidedAsync" StopGuided="@StopGuidedAsync" />
+
     @if (!string.IsNullOrWhiteSpace(ErrorMessage))
     {
         <MudAlert Severity="Severity.Error" Variant="Variant.Filled">@ErrorMessage</MudAlert>
@@ -23,14 +30,35 @@
 
     <TrackingViewport VideoElementId="@VideoElementId" CanvasElementId="@CanvasElementId" IsCalibrating="@IsCalibrating"
                       IsTracking="@IsTracking" HasSessionBaseline="@HasSessionBaseline" StatusText="@TrackingStatusText"
-                      StartTracking="@StartTrackingAsync" StopTracking="@StopTrackingAsync" />
+                      StartTracking="@StartTrackingAsync" StopTracking="@StopTrackingAsync">
+        @if (IsGuidedTracking)
+        {
+            <Overlay>
+                <GuidedOverlay Settings="@_guidedSettings" Snapshot="@_guidedSnapshot"
+                               TargetLine="@GuidedOverlayTargetText" TargetDetail="@GuidedOverlayTargetDetail" />
+            </Overlay>
+        }
+    </TrackingViewport>
 
-    <SessionMetricsGrid McpCurrent="@McpCurrentText" McpTarget="@McpTargetText" PipCurrent="@PipCurrentText"
-                        PipTarget="@PipTargetText" DipCurrent="@DipCurrentText" DipTarget="@DipTargetText" />
+    @if (IsGuidedTracking && _hasGuidedSnapshot)
+    {
+        <GuidedProgressCard Snapshot="@_guidedSnapshot" Settings="@_guidedSettings" IsGuidedTracking="@IsGuidedTracking" />
+    }
 
-    <RehabMetricsGrid RepCount="@RepCountText" RepNote="@RepNoteText" HoldTimer="@HoldTimerText"
-                      HoldNote="@HoldNoteText" MaxBend="@MaxBendValueText" MaxBendNote="@MaxBendNoteText"
-                      SessionTimer="@SessionTimerText" SessionNote="@SessionNoteText" />
+    @if (!IsGuidedTracking)
+    {
+        <SessionMetricsGrid McpCurrent="@McpCurrentText" McpTarget="@McpTargetText" PipCurrent="@PipCurrentText"
+                            PipTarget="@PipTargetText" DipCurrent="@DipCurrentText" DipTarget="@DipTargetText" />
+
+        <RehabMetricsGrid RepCount="@RepCountText" RepNote="@RepNoteText" HoldTimer="@HoldTimerText"
+                          HoldNote="@HoldNoteText" MaxBend="@MaxBendValueText" MaxBendNote="@MaxBendNoteText"
+                          SessionTimer="@SessionTimerText" SessionNote="@SessionNoteText" />
+    }
+
+    @if (_guidedSummary.HasValue)
+    {
+        <GuidedSummaryCard Summary="@_guidedSummary.Value" />
+    }
 
     @if (!string.IsNullOrWhiteSpace(LatestSessionHeadline))
     {

@@ -8,4 +8,26 @@ public readonly record struct JointAngles(double Mcp, double Pip, double Dip)
     {
         return new JointAngles(Mcp * factor, Pip * factor, Dip * factor);
     }
+
+    public JointAngles Max(JointAngles other)
+    {
+        return new JointAngles(
+            Math.Max(Mcp, other.Mcp),
+            Math.Max(Pip, other.Pip),
+            Math.Max(Dip, other.Dip));
+    }
+
+    public bool IsAtLeast(JointAngles other)
+    {
+        return Mcp >= other.Mcp
+            && Pip >= other.Pip
+            && Dip >= other.Dip;
+    }
+
+    public bool IsAtMost(JointAngles other)
+    {
+        return Mcp <= other.Mcp
+            && Pip <= other.Pip
+            && Dip <= other.Dip;
+    }
 }
