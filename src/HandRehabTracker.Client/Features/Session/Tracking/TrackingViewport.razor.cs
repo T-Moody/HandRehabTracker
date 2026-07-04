@@ -11,23 +11,8 @@ public partial class TrackingViewport
     public string CanvasElementId { get; set; } = string.Empty;
 
     [Parameter]
-    public bool IsCalibrating { get; set; }
-
-    [Parameter]
-    public bool IsTracking { get; set; }
-
-    [Parameter]
-    public bool HasSessionBaseline { get; set; }
-
-    [Parameter]
     public string StatusText { get; set; } = string.Empty;
 
     [Parameter]
     public RenderFragment? Overlay { get; set; }
-
-    [Parameter]
-    public EventCallback StartTracking { get; set; }
-
-    [Parameter]
-    public EventCallback StopTracking { get; set; }
 }

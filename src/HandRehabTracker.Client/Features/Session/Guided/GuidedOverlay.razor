@@ -7,6 +7,25 @@
         <div class="hrt-guided__overlay-chip">@TargetLine</div>
     </div>
 
+    @if (!string.IsNullOrWhiteSpace(StatusText))
+    {
+        <div class="hrt-guided__overlay-status">@StatusText</div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(StatusDetail))
+    {
+        <div class="hrt-guided__overlay-status-note">@StatusDetail</div>
+    }
+
+    @if (IsCalibrating)
+    {
+        <div class="hrt-guided__overlay-progress">
+            <div class="hrt-guided__bar" style="@CalibrationProgressStyle">
+                <div class="hrt-guided__bar-fill"></div>
+            </div>
+        </div>
+    }
+
     @if (!string.IsNullOrWhiteSpace(TargetDetail))
     {
         <div class="hrt-guided__overlay-target">@TargetDetail</div>
@@ -29,5 +48,19 @@
                 <div class="hrt-guided__bar-fill"></div>
             </div>
         </div>
+    </div>
+
+    <div class="hrt-guided__overlay-actions">
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large"
+                   Disabled="@IsPrimaryCtaDisabled" OnClick="@PrimaryCta">
+            @PrimaryCtaText
+        </MudButton>
+        @if (ShowSecondaryCta)
+        {
+            <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Large"
+                       Disabled="@IsPrimaryCtaDisabled" OnClick="@SecondaryCta">
+                @SecondaryCtaText
+            </MudButton>
+        }
     </div>
 </div>

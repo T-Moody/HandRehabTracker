@@ -12,22 +12,11 @@
             <div class="hrt-tracking__overlay">
                 @Overlay
             </div>
+       
         }
     </div>
 
-    <MudText Typo="Typo.body2" Class="hrt-muted">
+    <MudText Typo= "Typo.body2" Class="hrt-muted">
         Keep the tracked hand within frame. The overlay shows live skeleton data.
     </MudText>
-
-    <div class="hrt-session__actions">
-        <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Large"
-                   Disabled="@(!HasSessionBaseline || IsCalibrating || IsTracking)"
-                   OnClick="@StartTracking">
-            Start Tracking
-        </MudButton>
-        <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Large" Disabled="@(!IsTracking)"
-                   OnClick="@StopTracking">
-            Stop Tracking
-        </MudButton>
-    </div>
 </MudPaper>

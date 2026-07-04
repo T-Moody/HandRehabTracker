@@ -12,10 +12,40 @@ public partial class GuidedOverlay
     public GuidedExerciseSettings Settings { get; set; }
 
     [Parameter]
+    public string StatusText { get; set; } = string.Empty;
+
+    [Parameter]
+    public string StatusDetail { get; set; } = string.Empty;
+
+    [Parameter]
     public string TargetLine { get; set; } = string.Empty;
 
     [Parameter]
     public string TargetDetail { get; set; } = string.Empty;
+
+    [Parameter]
+    public string PrimaryCtaText { get; set; } = string.Empty;
+
+    [Parameter]
+    public bool IsPrimaryCtaDisabled { get; set; }
+
+    [Parameter]
+    public EventCallback PrimaryCta { get; set; }
+
+    [Parameter]
+    public bool ShowSecondaryCta { get; set; }
+
+    [Parameter]
+    public string SecondaryCtaText { get; set; } = string.Empty;
+
+    [Parameter]
+    public EventCallback SecondaryCta { get; set; }
+
+    [Parameter]
+    public bool IsCalibrating { get; set; }
+
+    [Parameter]
+    public double CalibrationProgress { get; set; }
 
     public string ModeText => Settings.HandMode == GuidedHandMode.WholeHand
         ? "Whole hand"
@@ -31,10 +61,15 @@ public partial class GuidedOverlay
 
     public string RepProgressStyle => $"--progress: {RepProgressPercent}%";
 
+    public string CalibrationProgressStyle => $"--progress: {CalibrationProgressPercent}%";
+
     private string HoldProgressPercent => (Snapshot.HoldProgress * 100)
         .ToString("0", CultureInfo.InvariantCulture);
 
     private string RepProgressPercent => (Snapshot.RepProgress * 100)
+        .ToString("0", CultureInfo.InvariantCulture);
+
+    private string CalibrationProgressPercent => Math.Clamp(CalibrationProgress * 100, 0, 100)
         .ToString("0", CultureInfo.InvariantCulture);
 
     private static string FormatHoldDuration(TimeSpan duration)

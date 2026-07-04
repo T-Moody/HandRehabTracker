@@ -47,15 +47,4 @@
         <MudText Typo="Typo.overline">@TargetHeadline</MudText>
         <MudText Typo="Typo.body2">@TargetDetail</MudText>
     </div>
-
-    <div class="hrt-session__actions">
-        <MudButton Variant="Variant.Filled" Color="Color.Secondary" Size="Size.Large" Disabled="@IsStartDisabled"
-                   OnClick="@StartGuided">
-            Start Guided
-        </MudButton>
-        <MudButton Variant="Variant.Outlined" Color="Color.Secondary" Size="Size.Large" Disabled="@(!IsGuidedTracking)"
-                   OnClick="@StopGuided">
-            Stop Guided
-        </MudButton>
-    </div>
 </MudPaper>

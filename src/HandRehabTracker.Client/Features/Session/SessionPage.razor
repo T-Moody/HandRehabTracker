@@ -8,65 +8,109 @@
 <PageTitle>Session</PageTitle>
 
 <MudContainer Class="hrt-page">
-    <SessionIntro GoodHand="@GoodHand" TargetPercent="@TargetPercent" />
-
-    <CalibrationPanel GoodHand="@GoodHand" GoodHandChanged="@OnGoodHandChanged" IsCalibrating="@IsCalibrating"
-                      IsTracking="@IsTracking" CalibrationProgress="@CalibrationProgress" LastCalibration="@LastCalibration"
-                      HasSessionBaseline="@HasSessionBaseline" TargetPercent="@TargetPercent"
-                      TargetPercentOptions="@TargetPercentOptions" TargetPercentChanged="@OnTargetPercentChanged"
-                      CalibrationSecondsRemaining="@CalibrationSecondsRemaining" StartCalibration="@StartCalibrationAsync"
-                      StartTracking="@StartTrackingAsync" />
-
-    <GuidedExercisePanel Settings="@_guidedSettings" SettingsChanged="@OnGuidedSettingsChanged"
-                         HoldSecondsOptions="@GuidedHoldSecondsOptions" RepGoalOptions="@GuidedRepGoalOptions" IsTracking="@IsTracking"
-                         IsGuidedTracking="@IsGuidedTracking" IsCalibrating="@IsCalibrating" HasSessionBaseline="@HasSessionBaseline"
-                         TargetHeadline="@GuidedTargetHeadline" TargetDetail="@GuidedTargetDetail" StartGuided="@StartGuidedAsync"
-                         StopGuided="@StopGuidedAsync" />
+    <TrackingViewport VideoElementId="@VideoElementId" CanvasElementId="@CanvasElementId" StatusText="@TrackingStatusText">
+        <Overlay>
+            <GuidedOverlay Settings="@_guidedSettings" Snapshot="@GuidedOverlaySnapshot" TargetLine="@GuidedOverlayTargetText"
+                           TargetDetail="@GuidedOverlayTargetDetail" StatusText="@OverlayStatusText"
+                           StatusDetail="@OverlayStatusDetail" PrimaryCtaText="@FlowSnapshot.PrimaryCtaLabel"
+                           IsPrimaryCtaDisabled="@IsOverlayPrimaryCtaDisabled" PrimaryCta="@OnPrimaryCtaAsync"
+                           ShowSecondaryCta="@FlowSnapshot.ShowSecondaryCta" SecondaryCtaText="@FlowSnapshot.SecondaryCtaLabel"
+                           SecondaryCta="@OnSecondaryCtaAsync" IsCalibrating="@IsCalibrating"
+                           CalibrationProgress="@CalibrationProgress" />
+        </Overlay>
+    </TrackingViewport>
 
     @if (!string.IsNullOrWhiteSpace(ErrorMessage))
     {
         <MudAlert Severity="Severity.Error" Variant="Variant.Filled">@ErrorMessage</MudAlert>
     }
 
-    <TrackingViewport VideoElementId="@VideoElementId" CanvasElementId="@CanvasElementId" IsCalibrating="@IsCalibrating"
-                      IsTracking="@IsTracking" HasSessionBaseline="@HasSessionBaseline" StatusText="@TrackingStatusText"
-                      StartTracking="@StartTrackingAsync" StopTracking="@StopTrackingAsync">
-        <Overlay>
-            @if (IsGuidedTracking)
-            {
-                <GuidedOverlay Settings="@_guidedSettings" Snapshot="@_guidedSnapshot" TargetLine="@GuidedOverlayTargetText"
-                               TargetDetail="@GuidedOverlayTargetDetail" />
-            }
-        </Overlay>
-    </TrackingViewport>
-
-    @if (IsGuidedTracking && _hasGuidedSnapshot)
+    @if (ShowPrimaryCalibrationPanel)
     {
-        <GuidedProgressCard Snapshot="@_guidedSnapshot" Settings="@_guidedSettings" IsGuidedTracking="@IsGuidedTracking" />
+        <CalibrationPanel GoodHand="@GoodHand" GoodHandChanged="@OnGoodHandChanged" IsCalibrating="@IsCalibrating"
+                          CalibrationProgress="@CalibrationProgress" LastCalibration="@LastCalibration"
+                          HasSessionBaseline="@HasSessionBaseline" TargetPercent="@TargetPercent"
+                          TargetPercentOptions="@TargetPercentOptions" TargetPercentChanged="@OnTargetPercentChanged"
+                          CalibrationSecondsRemaining="@CalibrationSecondsRemaining" StartCalibration="@StartCalibrationAsync" />
     }
 
-    @if (!IsGuidedTracking)
+    @if (ShowGuidedSummaryCard)
     {
-        <SessionMetricsGrid McpCurrent="@McpCurrentText" McpTarget="@McpTargetText" PipCurrent="@PipCurrentText"
-                            PipTarget="@PipTargetText" DipCurrent="@DipCurrentText" DipTarget="@DipTargetText" />
-
-        <RehabMetricsGrid RepCount="@RepCountText" RepNote="@RepNoteText" HoldTimer="@HoldTimerText"
-                          HoldNote="@HoldNoteText" MaxBend="@MaxBendValueText" MaxBendNote="@MaxBendNoteText"
-                          SessionTimer="@SessionTimerText" SessionNote="@SessionNoteText" />
+        <GuidedSummaryCard Summary="@GuidedSummaryValue" />
     }
 
-    @if (_guidedSummary.HasValue)
-    {
-        <GuidedSummaryCard Summary="@_guidedSummary.Value" />
-    }
+    <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Large" Class="hrt-advanced__toggle"
+               OnClick="@ToggleAdvancedAsync">
+        @AdvancedToggleText
+    </MudButton>
 
-    @if (!string.IsNullOrWhiteSpace(LatestSessionHeadline))
+    @if (_showAdvanced)
     {
-        <MudPaper Class="hrt-card" Elevation="0">
-            <MudText Typo="Typo.overline">Latest session</MudText>
-            <MudText Typo="Typo.body2">@LatestSessionHeadline</MudText>
-            <MudText Typo="Typo.caption" Class="hrt-muted">@LatestSessionDetail</MudText>
+        <SessionIntro GoodHand="@GoodHand" TargetPercent="@TargetPercent" />
+
+        @if (ShowAdvancedCalibrationPanel)
+        {
+            <CalibrationPanel GoodHand="@GoodHand" GoodHandChanged="@OnGoodHandChanged" IsCalibrating="@IsCalibrating"
+                              CalibrationProgress="@CalibrationProgress" LastCalibration="@LastCalibration"
+                              HasSessionBaseline="@HasSessionBaseline" TargetPercent="@TargetPercent"
+                              TargetPercentOptions="@TargetPercentOptions" TargetPercentChanged="@OnTargetPercentChanged"
+                              CalibrationSecondsRemaining="@CalibrationSecondsRemaining" StartCalibration="@StartCalibrationAsync" />
+        }
+
+        <MudButton Variant="Variant.Outlined" Color="Color.Secondary" Size="Size.Large" OnClick="@ToggleGuidedSettingsAsync">
+            @GuidedSettingsToggleText
+        </MudButton>
+
+        @if (_showGuidedSettings)
+        {
+            <GuidedExercisePanel Settings="@_guidedSettings" SettingsChanged="@OnGuidedSettingsChanged"
+                                 HoldSecondsOptions="@GuidedHoldSecondsOptions" RepGoalOptions="@GuidedRepGoalOptions"
+                                 IsTracking="@IsTracking" IsGuidedTracking="@IsGuidedTracking" IsCalibrating="@IsCalibrating"
+                                 TargetHeadline="@GuidedTargetHeadline" TargetDetail="@GuidedTargetDetail" />
+        }
+
+        <MudPaper Class="hrt-card hrt-card--glass" Elevation="0">
+            <div class="hrt-card__header">
+                <MudText Typo="Typo.subtitle1">Free Tracking</MudText>
+                <MudChip T="string" Color="Color.Primary" Variant="Variant.Outlined" Size="Size.Small">@TrackingStatusText</MudChip>
+            </div>
+
+            <div class="hrt-session__actions">
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Large"
+                           Disabled="@(!HasSessionBaseline || IsCalibrating || IsTracking)"
+                           OnClick="@StartTrackingAsync">
+                    Start Tracking
+                </MudButton>
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Large"
+                           Disabled="@(!IsFreeTracking)"
+                           OnClick="@StopTrackingAsync">
+                    Stop Tracking
+                </MudButton>
+            </div>
         </MudPaper>
-    }
 
+        @if (IsGuidedTracking && _hasGuidedSnapshot)
+        {
+            <GuidedProgressCard Snapshot="@_guidedSnapshot" Settings="@_guidedSettings" IsGuidedTracking="@IsGuidedTracking" />
+        }
+
+        @if (!IsGuidedTracking)
+        {
+            <SessionMetricsGrid McpCurrent="@McpCurrentText" McpTarget="@McpTargetText" PipCurrent="@PipCurrentText"
+                                PipTarget="@PipTargetText" DipCurrent="@DipCurrentText" DipTarget="@DipTargetText" />
+
+            <RehabMetricsGrid RepCount="@RepCountText" RepNote="@RepNoteText" HoldTimer="@HoldTimerText"
+                              HoldNote="@HoldNoteText" MaxBend="@MaxBendValueText" MaxBendNote="@MaxBendNoteText"
+                              SessionTimer="@SessionTimerText" SessionNote="@SessionNoteText" />
+        }
+
+        @if (!string.IsNullOrWhiteSpace(LatestSessionHeadline))
+        {
+            <MudPaper Class="hrt-card" Elevation="0">
+                <MudText Typo="Typo.overline">Latest session</MudText>
+                <MudText Typo="Typo.body2">@LatestSessionHeadline</MudText>
+                <MudText Typo="Typo.caption" Class="hrt-muted">@LatestSessionDetail</MudText>
+            </MudPaper>
+        }
+    }
 </MudContainer>

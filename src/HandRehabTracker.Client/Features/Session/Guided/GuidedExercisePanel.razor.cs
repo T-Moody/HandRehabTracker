@@ -27,25 +27,14 @@ public partial class GuidedExercisePanel
     public bool IsCalibrating { get; set; }
 
     [Parameter]
-    public bool HasSessionBaseline { get; set; }
-
-    [Parameter]
     public string TargetHeadline { get; set; } = string.Empty;
 
     [Parameter]
     public string TargetDetail { get; set; } = string.Empty;
 
-    [Parameter]
-    public EventCallback StartGuided { get; set; }
-
-    [Parameter]
-    public EventCallback StopGuided { get; set; }
-
     public bool IsSettingsLocked => IsTracking || IsCalibrating;
 
     public bool IsFingerLocked => IsSettingsLocked || Settings.HandMode == GuidedHandMode.WholeHand;
-
-    public bool IsStartDisabled => IsSettingsLocked || !HasSessionBaseline;
 
     public string StatusChipText => IsGuidedTracking ? "Guided Live" : "Guided Ready";
 

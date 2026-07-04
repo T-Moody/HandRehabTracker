@@ -15,9 +15,6 @@ public partial class CalibrationPanel
     public bool IsCalibrating { get; set; }
 
     [Parameter]
-    public bool IsTracking { get; set; }
-
-    [Parameter]
     public double CalibrationProgress { get; set; }
 
     [Parameter]
@@ -40,9 +37,6 @@ public partial class CalibrationPanel
 
     [Parameter]
     public EventCallback StartCalibration { get; set; }
-
-    [Parameter]
-    public EventCallback StartTracking { get; set; }
 
     public double CalibrationProgressPercent => Math.Clamp(CalibrationProgress * 100, 0, 100);
 

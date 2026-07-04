@@ -33,6 +33,8 @@ public partial class SessionPage : IAsyncDisposable
     private bool _hasGuidedSnapshot;
     private bool _isCompletingGuided;
     private SessionTrackingMode _trackingMode = SessionTrackingMode.Idle;
+    private bool _showAdvanced;
+    private bool _showGuidedSettings;
 
     [Inject]
     public HandTrackingInteropService TrackingInterop { get; set; } = null!;
@@ -97,12 +99,14 @@ public partial class SessionPage : IAsyncDisposable
 
     public string CanvasElementId => CanvasElementIdValue;
 
-    public string TrackingStatusText => _trackingMode switch
-    {
-        SessionTrackingMode.Guided => "Guided",
-        SessionTrackingMode.Free => "Tracking",
-        _ => "Idle"
-    };
+    public string TrackingStatusText => IsCalibrating
+        ? "Calibrating"
+        : _trackingMode switch
+        {
+            SessionTrackingMode.Guided => "Guided",
+            SessionTrackingMode.Free => "Tracking",
+            _ => "Idle"
+        };
 
     public string McpCurrentText => FormatAngle(_currentAngles.Mcp);
 
@@ -166,7 +170,40 @@ public partial class SessionPage : IAsyncDisposable
         ? BuildGuidedOverlayTargetDetail()
         : string.Empty;
 
+    public GuidedExerciseSnapshot GuidedOverlaySnapshot => _hasGuidedSnapshot
+        ? _guidedSnapshot
+        : GuidedExerciseSnapshot.Empty;
+
+    public string OverlayStatusText => FlowSnapshot.StatusText;
+
+    public string OverlayStatusDetail => IsCalibrating
+        ? $"Time remaining: {CalibrationSecondsRemaining}s"
+        : string.Empty;
+
+    public bool IsOverlayPrimaryCtaDisabled => IsCalibrating || _isCompletingGuided;
+
+    public bool ShowPrimaryCalibrationPanel => FlowSnapshot.Stage == SessionFlowStage.NeedsCalibration;
+
+    public bool ShowAdvancedCalibrationPanel => _showAdvanced
+        && FlowSnapshot.Stage != SessionFlowStage.NeedsCalibration;
+
+    public bool ShowGuidedSummaryCard => FlowSnapshot.Stage == SessionFlowStage.Summary && _guidedSummary.HasValue;
+
+    public GuidedSessionSummary GuidedSummaryValue => _guidedSummary!.Value;
+
+    public string AdvancedToggleText => _showAdvanced ? "Hide Advanced" : "Show Advanced";
+
+    public string GuidedSettingsToggleText => _showGuidedSettings ? "Hide Guided Settings" : "Edit Guided Settings";
+
     public string ErrorMessage { get; private set; } = string.Empty;
+
+    private SessionFlowSnapshot FlowSnapshot => SessionFlowSnapshot.Create(
+        hasBaseline: HasSessionBaseline,
+        isCalibrating: IsCalibrating,
+        isGuidedTracking: IsGuidedTracking,
+        isTracking: IsTracking,
+        hasGuidedSummary: _guidedSummary.HasValue,
+        isAdvancedMode: _showAdvanced);
 
     protected override async Task OnInitializedAsync()
     {
@@ -246,6 +283,44 @@ public partial class SessionPage : IAsyncDisposable
         await InvokeAsync(StateHasChanged);
     }
 
+    public Task ToggleAdvancedAsync()
+    {
+        _showAdvanced = !_showAdvanced;
+        if (!_showAdvanced)
+        {
+            _showGuidedSettings = false;
+        }
+
+        return Task.CompletedTask;
+    }
+
+    public Task ToggleGuidedSettingsAsync()
+    {
+        _showGuidedSettings = !_showGuidedSettings;
+        return Task.CompletedTask;
+    }
+
+    private Task OnPrimaryCtaAsync()
+    {
+        return FlowSnapshot.PrimaryAction switch
+        {
+            SessionFlowCtaAction.BeginCalibration => StartCalibrationAsync(),
+            SessionFlowCtaAction.BeginGuidedSession => StartGuidedAsync(),
+            SessionFlowCtaAction.EndSessionSave => EndSessionAndSaveAsync(),
+            _ => Task.CompletedTask
+        };
+    }
+
+    private Task OnSecondaryCtaAsync()
+    {
+        if (FlowSnapshot.SecondaryAction == SessionFlowCtaAction.CancelSession)
+        {
+            return CancelGuidedAsync();
+        }
+
+        return Task.CompletedTask;
+    }
+
     public async Task StartCalibrationAsync()
     {
         if (IsCalibrating)
@@ -302,13 +377,13 @@ public partial class SessionPage : IAsyncDisposable
             return;
         }
 
-        await TrackingInterop.StopAsync();
         if (_trackingMode == SessionTrackingMode.Guided)
         {
-            await FinalizeGuidedAsync(false);
+            await CancelGuidedAsync();
             return;
         }
 
+        await TrackingInterop.StopAsync();
         await FinalizeTrackingAsync(true);
     }
 
@@ -344,13 +419,50 @@ public partial class SessionPage : IAsyncDisposable
 
     public async Task StopGuidedAsync()
     {
+        await EndGuidedAndSaveAsync();
+    }
+
+    public async Task EndGuidedAndSaveAsync()
+    {
         if (_trackingMode != SessionTrackingMode.Guided)
         {
             return;
         }
 
+        _isCompletingGuided = true;
+        await TrackingInterop.StopAsync();
+        await FinalizeGuidedAsync(true);
+        _isCompletingGuided = false;
+    }
+
+    public async Task CancelGuidedAsync()
+    {
+        if (_trackingMode != SessionTrackingMode.Guided)
+        {
+            return;
+        }
+
+        _isCompletingGuided = true;
         await TrackingInterop.StopAsync();
         await FinalizeGuidedAsync(false);
+        _isCompletingGuided = false;
+    }
+
+    private async Task EndSessionAndSaveAsync()
+    {
+        if (!IsTracking)
+        {
+            return;
+        }
+
+        if (IsGuidedTracking)
+        {
+            await EndGuidedAndSaveAsync();
+            return;
+        }
+
+        await TrackingInterop.StopAsync();
+        await FinalizeTrackingAsync(true);
     }
 
     [JSInvokable]
